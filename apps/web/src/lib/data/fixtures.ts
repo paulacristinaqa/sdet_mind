@@ -1,3 +1,4 @@
+import type { AgentWork } from "@/lib/agents";
 import type { Item, Kind, Link, LinkState, Project, ProjectModel, TestResult } from "@/lib/domain";
 
 /* FIXTURES SINTÉTICAS. Nenhum valor vem de sistema real. */
@@ -87,3 +88,17 @@ const links: Link[] = Object.entries(byState).flatMap(([state, pairs]) =>
 );
 
 export const fixtureModels: Record<string, ProjectModel> = { "PRJ-1": { items, links } };
+
+export const fixtureAgentWork: Record<string, AgentWork> = {
+  "PRJ-1": {
+    runs: [
+      {
+        id: "EXE-01",
+        status: "failed",
+        summary: "O serviço de análise não respondeu. Nenhuma sugestão foi gerada.",
+      },
+    ],
+    suggestions: [],
+    decisions: [],
+  },
+};

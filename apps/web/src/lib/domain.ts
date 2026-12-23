@@ -129,19 +129,26 @@ export const severity = (i: Item) => (i.risk ? i.risk.probability * i.risk.impac
 export const risksBySeverity = (m: ProjectModel) =>
   ofKind(m, "RSK").sort((a, b) => severity(b) - severity(a));
 
-export type Gap = { label: string; item: Item };
+export const GAP_LABEL = {
+  "rule-without-requirement": "Regra sem requisito",
+  "risk-without-test": "Risco sem teste",
+  "test-not-run": "Teste nunca executado",
+  "run-without-evidence": "Teste executado sem evidência",
+} as const;
+export type GapType = keyof typeof GAP_LABEL;
+export type Gap = { type: GapType; item: Item };
 
 /** Pontos em que a trilha se interrompe, na ordem regra, risco, teste e evidência. */
 export function gapsOf(m: ProjectModel): Gap[] {
   const lacks = (kind: Kind) => (i: Item) => !outgoing(m, i.id, kind).length;
   const wasRun = (t: Item) => Boolean(t.result) && t.result !== "not-run";
   const tests = ofKind(m, "TST");
-  const label = (text: string, items: Item[]): Gap[] => items.map((item) => ({ label: text, item }));
+  const gaps = (type: GapType, items: Item[]): Gap[] => items.map((item) => ({ type, item }));
   return [
-    ...label("Regra sem requisito", ofKind(m, "REG").filter(lacks("REQ"))),
-    ...label("Risco sem teste", risksBySeverity(m).filter(lacks("TST"))),
-    ...label("Teste nunca executado", tests.filter((t) => !wasRun(t))),
-    ...label("Teste executado sem evidência", tests.filter(wasRun).filter(lacks("EVD"))),
+    ...gaps("rule-without-requirement", ofKind(m, "REG").filter(lacks("REQ"))),
+    ...gaps("risk-without-test", risksBySeverity(m).filter(lacks("TST"))),
+    ...gaps("test-not-run", tests.filter((t) => !wasRun(t))),
+    ...gaps("run-without-evidence", tests.filter(wasRun).filter(lacks("EVD"))),
   ];
 }
 

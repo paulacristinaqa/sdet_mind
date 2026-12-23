@@ -1,7 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { fixtureModels, fixtureProjects } from "@/lib/data/fixtures";
+import { fixtureAgentWork, fixtureModels, fixtureProjects } from "@/lib/data/fixtures";
+import type { AgentWork } from "@/lib/agents";
 import type { Project, ProjectModel } from "@/lib/domain";
 
 /** Estado da demonstração, guardado só nesta aba. Sai quando houver autenticação e API. */
@@ -12,10 +13,10 @@ export const ROLES = {
 } as const;
 export type Role = keyof typeof ROLES;
 
-export type Permission = "project:write" | "process:write";
+export type Permission = "project:write" | "process:write" | "agent:run" | "suggestion:decide";
 const GRANTS: Record<Role, Permission[]> = {
-  lead: ["project:write", "process:write"],
-  engineer: ["project:write", "process:write"],
+  lead: ["project:write", "process:write", "agent:run", "suggestion:decide"],
+  engineer: ["project:write", "process:write", "agent:run"],
   viewer: [],
 };
 
@@ -26,6 +27,7 @@ export type DemoState = {
   failApi: boolean;
   projects: Project[];
   models: Record<string, ProjectModel>;
+  agentWork: Record<string, AgentWork>;
 };
 
 const KEY = "professional-suite.demo";
@@ -36,6 +38,7 @@ const initial: DemoState = {
   failApi: false,
   projects: fixtureProjects,
   models: fixtureModels,
+  agentWork: fixtureAgentWork,
 };
 
 const listeners = new Set<() => void>();

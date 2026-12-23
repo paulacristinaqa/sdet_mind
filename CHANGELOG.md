@@ -9,4 +9,5 @@
 - Processos e regras de negócio: catálogo com busca, cadastro e edição, com permissão por perfil.
 - Inteligência de qualidade: matriz de riscos, cobertura, lacunas e estado dos testes.
 - Rastreabilidade: uma linha por regra, do requisito à evidência.
+- Catálogo de agentes e análise de lacunas simulada, com aprovação ou rejeição humana registrada.
 - Testes de domínio, componentes, E2E e acessibilidade.

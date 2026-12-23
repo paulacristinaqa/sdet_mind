@@ -99,6 +99,29 @@ test("seleciona um risco na matriz e chega à lacuna pela rastreabilidade", asyn
   await expect(heading(page, "Cliente inativo não recebe novos pedidos")).toBeVisible();
 });
 
+test("executa a análise e registra aprovação e rejeição", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/execucoes");
+  await page.getByRole("button", { name: "Executar análise" }).click();
+  await expect(page.getByText("EXE-02 concluída")).toBeVisible();
+  await page.getByRole("button", { name: "Aprovar SUG-01" }).click();
+  await expect(page.getByRole("article", { name: /SUG-01/ })).toContainText("Aprovada");
+  await expect(page.getByRole("heading", { name: /SUG-01/ })).toBeFocused();
+
+  await page.getByRole("button", { name: "Rejeitar SUG-02" }).click();
+  await page.getByRole("button", { name: "Rejeitar sugestão" }).click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toContainText("Escreva o motivo");
+  await page.getByLabel("Justificativa").fill("Risco aceito nesta fase");
+  await page.getByRole("button", { name: "Rejeitar sugestão" }).click();
+  await expect(page.getByRole("row", { name: /SUG-02/ })).toContainText("Risco aceito nesta fase");
+  await expect(page.getByRole("heading", { name: /SUG-02/ })).toBeFocused();
+
+  await nav(page).getByRole("link", { name: "Central de comando" }).click();
+  await expect(page.getByText("3 sugestões aguardam revisão")).toBeVisible();
+  await nav(page).getByRole("link", { name: "Inteligência de qualidade" }).click();
+  await expect(page.getByRole("row", { name: /Regra sem requisito/ })).toContainText("REG-08");
+});
+
 test("perfil de leitura não vê ações de edição", async ({ page }) => {
   await signIn(page, "Leitura");
   await page.goto("/projetos");
@@ -150,7 +173,7 @@ test("em tela pequena, o menu navega e nada transborda", async ({ page }) => {
   await nav(page).getByRole("link", { name: "Projetos" }).click();
   await expect(heading(page, "Projetos")).toBeVisible();
   await expect(nav(page)).toHaveCount(0);
-  for (const path of ["/", "/projetos", "/processos", "/regras", "/qualidade", "/rastreabilidade", "/itens/RSK-01"]) {
+  for (const path of ["/", "/projetos", "/processos", "/regras", "/qualidade", "/rastreabilidade", "/agentes", "/execucoes", "/itens/RSK-01"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -169,7 +192,7 @@ for (const scheme of ["light", "dark"] as const) {
     await signIn(page);
     expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(scheme === "dark");
     await check();
-    for (const path of ["/itens/TST-02", "/configuracoes", "/grafo", "/processos", "/regras", "/qualidade", "/rastreabilidade", "/itens/REG-01", "/projetos"]) {
+    for (const path of ["/itens/TST-02", "/configuracoes", "/grafo", "/processos", "/regras", "/qualidade", "/rastreabilidade", "/agentes", "/execucoes", "/itens/REG-01", "/projetos"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.locator("[data-slot=skeleton]")).toHaveCount(0);

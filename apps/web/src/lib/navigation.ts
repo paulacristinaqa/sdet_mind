@@ -29,8 +29,8 @@ export const NAV: NavGroup[] = [
   {
     label: "Central de agentes",
     entries: [
-      building("agentes", "Catálogo de agentes", "Os 15 agentes previstos e o estado de cada um."),
-      building("execucoes", "Execuções e aprovações", "Execução de fluxos e revisão das sugestões."),
+      { slug: "agentes", label: "Catálogo de agentes", status: "available" },
+      { slug: "execucoes", label: "Execuções e aprovações", status: "available" },
     ],
   },
   { entries: [{ slug: "configuracoes", label: "Configurações", status: "available" }] },

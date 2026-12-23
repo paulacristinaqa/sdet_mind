@@ -6,7 +6,7 @@ import { ItemLink } from "@/components/quality/item-link";
 import { ModelView } from "@/components/quality/model-view";
 import { RiskMatrix } from "@/components/quality/risk-matrix";
 import { Trail } from "@/components/quality/trail";
-import { findItem, gapsOf, ofKind, outgoing, RESULT_LABEL, rulesFor, type ProjectModel } from "@/lib/domain";
+import { findItem, GAP_LABEL, gapsOf, ofKind, outgoing, RESULT_LABEL, rulesFor, type ProjectModel } from "@/lib/domain";
 
 export function Quality() {
   return (
@@ -76,9 +76,9 @@ function Overview({ model }: { model: ProjectModel }) {
                 </tr>
               </thead>
               <tbody>
-                {gaps.map(({ label, item }) => (
-                  <tr key={`${label} ${item.id}`}>
-                    <td>{label}</td>
+                {gaps.map(({ type, item }) => (
+                  <tr key={`${type} ${item.id}`}>
+                    <td>{GAP_LABEL[type]}</td>
                     <td>
                       <ItemLink item={item} />
                     </td>

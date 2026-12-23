@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixtureModels } from "./data/fixtures";
-import { coverage, findItem, gapsOf, rulesFor, trailOf, weakest, type ProjectModel } from "./domain";
+import { coverage, findItem, GAP_LABEL, gapsOf, rulesFor, trailOf, weakest, type ProjectModel } from "./domain";
 
 const model = fixtureModels["PRJ-1"];
 
@@ -52,7 +52,7 @@ describe("trilha e vínculos", () => {
 
 describe("lacunas", () => {
   it("lista cada ponto em que a trilha se interrompe", () => {
-    expect(gapsOf(model).map((g) => [g.label, g.item.id])).toEqual([
+    expect(gapsOf(model).map((g) => [GAP_LABEL[g.type], g.item.id])).toEqual([
       ["Regra sem requisito", "REG-08"],
       ["Risco sem teste", "RSK-07"],
       ["Teste nunca executado", "TST-05"],

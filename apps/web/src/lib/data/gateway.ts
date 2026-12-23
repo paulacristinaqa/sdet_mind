@@ -1,5 +1,6 @@
+import { applyDecision, applyRun, emptyAgentWork, type AgentWork, type DecisionInput } from "@/lib/agents";
 import type { Item, ItemInput, Project, ProjectInput, ProjectModel } from "@/lib/domain";
-import { getDemoState, setDemoState } from "@/lib/demo-store";
+import { getDemoState, ROLES, setDemoState } from "@/lib/demo-store";
 
 export class GatewayError extends Error {
   constructor(readonly status: number) {
@@ -13,6 +14,9 @@ export interface Gateway {
   saveProject(input: ProjectInput): Promise<Project>;
   getProjectModel(projectId: string): Promise<ProjectModel>;
   saveItem(projectId: string, input: ItemInput): Promise<Item>;
+  getAgentWork(projectId: string): Promise<AgentWork>;
+  runGapAnalysis(projectId: string): Promise<void>;
+  decide(projectId: string, input: DecisionInput): Promise<void>;
 }
 
 const emptyModel: ProjectModel = { items: [], links: [] };
@@ -21,6 +25,10 @@ async function respond() {
   await new Promise((resolve) => setTimeout(resolve, 200));
   if (getDemoState().failApi) throw new GatewayError(503);
 }
+
+const agentWorkOf = (projectId: string) => getDemoState().agentWork[projectId] ?? emptyAgentWork;
+const saveAgentWork = (projectId: string, work: AgentWork) =>
+  setDemoState({ agentWork: { ...getDemoState().agentWork, [projectId]: work } });
 
 export const gateway: Gateway = {
   async listProjects() {
@@ -65,5 +73,24 @@ export const gateway: Gateway = {
     }
     setDemoState({ models: { ...models, [projectId]: model } });
     return saved;
+  },
+  async getAgentWork(projectId) {
+    await respond();
+    return agentWorkOf(projectId);
+  },
+  async runGapAnalysis(projectId) {
+    await respond();
+    const model = getDemoState().models[projectId] ?? emptyModel;
+    saveAgentWork(projectId, applyRun(agentWorkOf(projectId), model));
+  },
+  async decide(projectId, input) {
+    await respond();
+    const work = agentWorkOf(projectId);
+    const suggestion = work.suggestions.find((s) => s.id === input.suggestionId);
+    if (!suggestion) throw new GatewayError(404);
+    if (suggestion.status !== "pending") throw new GatewayError(409);
+    const { role } = getDemoState();
+    if (!role) throw new GatewayError(401);
+    saveAgentWork(projectId, applyDecision(work, input, ROLES[role], new Date().toISOString()));
   },
 };
