@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixtureModels } from "./data/fixtures";
-import { coverage, findItem, rulesFor, trailOf, weakest, type ProjectModel } from "./domain";
+import { coverage, findItem, gapsOf, rulesFor, trailOf, weakest, type ProjectModel } from "./domain";
 
 const model = fixtureModels["PRJ-1"];
 
@@ -47,6 +47,23 @@ describe("trilha e vínculos", () => {
       expect(findItem(model, l.from), l.from).toBeDefined();
       expect(findItem(model, l.to), l.to).toBeDefined();
     }
+  });
+});
+
+describe("lacunas", () => {
+  it("lista cada ponto em que a trilha se interrompe", () => {
+    expect(gapsOf(model).map((g) => [g.label, g.item.id])).toEqual([
+      ["Regra sem requisito", "REG-08"],
+      ["Risco sem teste", "RSK-07"],
+      ["Teste nunca executado", "TST-05"],
+      ["Teste executado sem evidência", "TST-04"],
+      ["Teste executado sem evidência", "TST-07"],
+    ]);
+  });
+
+  it("inclui o teste que falhou sem evidência", () => {
+    const links = model.links.filter((l) => l.from !== "TST-02");
+    expect(gapsOf({ ...model, links }).map((g) => g.item.id)).toContain("TST-02");
   });
 });
 

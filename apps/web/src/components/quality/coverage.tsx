@@ -1,8 +1,9 @@
 import { coverage, type ProjectModel } from "@/lib/domain";
+import { cn } from "@/lib/utils";
 
-export function Coverage({ model }: { model: ProjectModel }) {
+export function Coverage({ model, stacked }: { model: ProjectModel; stacked?: boolean }) {
   return (
-    <div className="grid gap-7 md:grid-cols-3">
+    <div className={cn("grid gap-7", !stacked && "md:grid-cols-3")}>
       {coverage(model).map((m) => (
         <div key={m.name} className="border-t-2 border-foreground pt-3">
           <h3>{m.name}</h3>

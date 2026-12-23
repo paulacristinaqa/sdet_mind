@@ -1,4 +1,4 @@
-import { LINK_LABEL, type LinkState } from "@/lib/domain";
+import { LINK_LABEL, LINK_STATES, type LinkState } from "@/lib/domain";
 
 export function LinkStateBadge({ state }: { state: LinkState }) {
   return (
@@ -10,5 +10,17 @@ export function LinkStateBadge({ state }: { state: LinkState }) {
       />
       {LINK_LABEL[state]}
     </span>
+  );
+}
+
+export function LinkLegend() {
+  return (
+    <ul aria-label="Legenda dos vínculos" className="my-4 flex flex-wrap gap-x-6 gap-y-2">
+      {LINK_STATES.map((state) => (
+        <li key={state}>
+          <LinkStateBadge state={state} />
+        </li>
+      ))}
+    </ul>
   );
 }

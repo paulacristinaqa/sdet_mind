@@ -84,6 +84,21 @@ test("cadastra processo e regra em um projeto vazio e segue até a trilha", asyn
   await expect(heading(page, "Regra renomeada")).toBeVisible();
 });
 
+test("seleciona um risco na matriz e chega à lacuna pela rastreabilidade", async ({ page }) => {
+  await signIn(page);
+  await nav(page).getByRole("link", { name: "Inteligência de qualidade" }).click();
+  const risk = page.getByRole("button", { name: /^RSK-07/ });
+  await risk.focus();
+  await page.keyboard.press("Enter");
+  await expect(risk).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("region", { name: "Trilha da regra REG-07" })).toContainText("Nenhum vínculo");
+  await expect(page.getByRole("row", { name: /Risco sem teste/ })).toContainText("RSK-07");
+
+  await nav(page).getByRole("link", { name: "Rastreabilidade" }).click();
+  await page.getByRole("row", { name: /REG-08/ }).getByRole("link", { name: /REG-08/ }).click();
+  await expect(heading(page, "Cliente inativo não recebe novos pedidos")).toBeVisible();
+});
+
 test("perfil de leitura não vê ações de edição", async ({ page }) => {
   await signIn(page, "Leitura");
   await page.goto("/projetos");
@@ -135,7 +150,7 @@ test("em tela pequena, o menu navega e nada transborda", async ({ page }) => {
   await nav(page).getByRole("link", { name: "Projetos" }).click();
   await expect(heading(page, "Projetos")).toBeVisible();
   await expect(nav(page)).toHaveCount(0);
-  for (const path of ["/", "/projetos", "/processos", "/regras", "/itens/RSK-01"]) {
+  for (const path of ["/", "/projetos", "/processos", "/regras", "/qualidade", "/rastreabilidade", "/itens/RSK-01"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -154,7 +169,7 @@ for (const scheme of ["light", "dark"] as const) {
     await signIn(page);
     expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(scheme === "dark");
     await check();
-    for (const path of ["/itens/TST-02", "/configuracoes", "/grafo", "/processos", "/regras", "/itens/REG-01", "/projetos"]) {
+    for (const path of ["/itens/TST-02", "/configuracoes", "/grafo", "/processos", "/regras", "/qualidade", "/rastreabilidade", "/itens/REG-01", "/projetos"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.locator("[data-slot=skeleton]")).toHaveCount(0);

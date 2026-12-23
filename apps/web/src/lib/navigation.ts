@@ -12,7 +12,7 @@ export const NAV: NavGroup[] = [
     entries: [
       { slug: "", label: "Central de comando", status: "available" },
       { slug: "projetos", label: "Projetos", status: "available" },
-      building("qualidade", "Inteligência de qualidade", "Matriz de riscos, cobertura, lacunas e estado dos testes."),
+      { slug: "qualidade", label: "Inteligência de qualidade", status: "available" },
     ],
   },
   {
@@ -22,7 +22,7 @@ export const NAV: NavGroup[] = [
       { slug: "regras", label: "Regras de negócio", status: "available" },
       building("componentes", "Componentes", "APIs, sistemas, tabelas e eventos citados pelas regras."),
       building("grafo", "Grafo de dependências", "Mapa navegável dos vínculos de um processo."),
-      building("rastreabilidade", "Rastreabilidade", "Uma linha por regra, do requisito à evidência."),
+      { slug: "rastreabilidade", label: "Rastreabilidade", status: "available" },
       building("impacto", "Análise de impacto", "O que rever quando um componente muda."),
     ],
   },

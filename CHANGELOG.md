@@ -7,4 +7,6 @@
 - Base de `apps/web` com layout global, navegação, Central de comando, projetos, detalhe de item
   e configurações, sobre dados sintéticos.
 - Processos e regras de negócio: catálogo com busca, cadastro e edição, com permissão por perfil.
+- Inteligência de qualidade: matriz de riscos, cobertura, lacunas e estado dos testes.
+- Rastreabilidade: uma linha por regra, do requisito à evidência.
 - Testes de domínio, componentes, E2E e acessibilidade.
