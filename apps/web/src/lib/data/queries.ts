@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDemoState } from "@/lib/demo-store";
+import type { ItemInput } from "@/lib/domain";
 import { gateway } from "./gateway";
 
 export const useProjects = () =>
@@ -21,5 +22,14 @@ export function useProjectModel() {
     queryKey: ["project-model", projectId],
     queryFn: () => gateway.getProjectModel(projectId!),
     enabled: Boolean(projectId),
+  });
+}
+
+export function useSaveItem() {
+  const client = useQueryClient();
+  const projectId = useDemoState()?.projectId;
+  return useMutation({
+    mutationFn: (input: ItemInput) => gateway.saveItem(projectId!, input),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["project-model", projectId] }),
   });
 }

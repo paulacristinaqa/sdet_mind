@@ -58,11 +58,42 @@ test("cria, edita e abre um projeto vazio", async ({ page }) => {
   await expect(page.getByLabel("Projeto", { exact: true })).toHaveValue("PRJ-3");
 });
 
+test("cadastra processo e regra em um projeto vazio e segue até a trilha", async ({ page }) => {
+  await signIn(page);
+  await page.getByLabel("Projeto", { exact: true }).selectOption({ label: "Portal de fornecedores" });
+  await page.getByRole("link", { name: "Ir para Processos" }).click();
+  await page.getByRole("button", { name: "Cadastrar processo" }).click();
+  await page.getByLabel("Nome").fill("Homologação de fornecedor");
+  await page.getByRole("button", { name: "Salvar processo" }).click();
+  await expect(page.getByText("PRO-01 cadastrado.")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await nav(page).getByRole("link", { name: "Regras de negócio" }).click();
+  await page.getByRole("button", { name: "Cadastrar regra" }).click();
+  await page.getByLabel("Nome").fill("Fornecedor sem documento não é homologado");
+  await page.getByRole("button", { name: "Salvar regra" }).click();
+  await expect(page.getByText("REG-01 cadastrada.")).toBeVisible();
+  await page.getByRole("link", { name: /REG-01/ }).click();
+  await expect(page.getByRole("region", { name: "Trilha da regra REG-01" })).toContainText("Homologação de fornecedor");
+
+  await page.getByRole("button", { name: "Editar regra" }).click();
+  await page.getByLabel("Nome").fill("Regra renomeada");
+  await page.getByRole("button", { name: "Salvar regra" }).click();
+  await expect(heading(page, "Regra renomeada")).toBeVisible();
+  await page.reload();
+  await expect(heading(page, "Regra renomeada")).toBeVisible();
+});
+
 test("perfil de leitura não vê ações de edição", async ({ page }) => {
   await signIn(page, "Leitura");
   await page.goto("/projetos");
   await expect(page.getByText("Seu perfil permite somente leitura")).toBeVisible();
   await expect(page.getByRole("button", { name: /Criar|Editar/ })).toHaveCount(0);
+  for (const path of ["/processos", "/regras", "/itens/REG-01"]) {
+    await page.goto(path);
+    await expect(page.getByRole("link", { name: /REG-01|PRO-01/ }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /Cadastrar|Editar/ })).toHaveCount(0);
+  }
 });
 
 test("mostra a falha da API e se recupera", async ({ page }) => {
@@ -104,7 +135,7 @@ test("em tela pequena, o menu navega e nada transborda", async ({ page }) => {
   await nav(page).getByRole("link", { name: "Projetos" }).click();
   await expect(heading(page, "Projetos")).toBeVisible();
   await expect(nav(page)).toHaveCount(0);
-  for (const path of ["/", "/projetos", "/itens/RSK-01"]) {
+  for (const path of ["/", "/projetos", "/processos", "/regras", "/itens/RSK-01"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -123,7 +154,7 @@ for (const scheme of ["light", "dark"] as const) {
     await signIn(page);
     expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(scheme === "dark");
     await check();
-    for (const path of ["/itens/TST-02", "/configuracoes", "/grafo", "/projetos"]) {
+    for (const path of ["/itens/TST-02", "/configuracoes", "/grafo", "/processos", "/regras", "/itens/REG-01", "/projetos"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.locator("[data-slot=skeleton]")).toHaveCount(0);

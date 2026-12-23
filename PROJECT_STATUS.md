@@ -16,15 +16,15 @@ Arquivo compartilhado: cada agente atualiza somente a sua seção.
 Atualizado em 2026-12-23.
 
 **Pronto, com dados sintéticos:** layout global, navegação, entrada de demonstração, Central de
-comando, projetos (criar, editar, abrir), detalhe de item com trilha, configurações, modo claro
+comando, projetos (criar, editar, abrir), processos e regras de negócio (catálogo com busca,
+cadastro e edição), detalhe de item com trilha, configurações, modo claro
 e escuro, modo foco.
 
 **Próximas entregas, na ordem:**
 
-1. Processos e regras de negócio.
-2. Inteligência de qualidade (matriz de riscos, cobertura, lacunas) e rastreabilidade.
-3. Catálogo de agentes, execuções e aprovações.
-4. Componentes, grafo de dependências e análise de impacto.
+1. Inteligência de qualidade (matriz de riscos, cobertura, lacunas) e rastreabilidade.
+2. Catálogo de agentes, execuções e aprovações.
+3. Componentes, grafo de dependências e análise de impacto.
 
 **Decisões da Paula:** identidade visual e trilha aprovadas para o MVP; interface toda em
 português; shadcn/ui como base de componentes.

@@ -1,16 +1,23 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
+import { ItemDialog, savedNotice } from "@/components/quality/item-dialog";
 import { ItemId, ItemLink } from "@/components/quality/item-link";
 import { LinkStateBadge } from "@/components/quality/link-state";
 import { Trail } from "@/components/quality/trail";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
+import { Button } from "@/components/ui/button";
 import { useProjectModel } from "@/lib/data/queries";
-import { findItem, incoming, KIND_LABEL, outgoing, RESULT_LABEL, rulesFor } from "@/lib/domain";
+import { useCan } from "@/lib/demo-store";
+import { findItem, incoming, isEditable, KIND_LABEL, outgoing, RESULT_LABEL, rulesFor } from "@/lib/domain";
 
 export function ItemDetail({ id }: { id: string }) {
   const { data: model, isPending, isError, error, refetch } = useProjectModel();
+  const canWrite = useCan("process:write");
+  const [editing, setEditing] = useState(false);
+  const [notice, setNotice] = useState("");
   if (isPending || isError)
     return (
       <>
@@ -47,7 +54,31 @@ export function ItemDetail({ id }: { id: string }) {
             {KIND_LABEL[item.kind]} <ItemId id={item.id} />
           </>
         }
+        action={
+          canWrite &&
+          isEditable(item.kind) && (
+            <Button variant="outline" onClick={() => setEditing(true)}>
+              Editar {KIND_LABEL[item.kind].toLowerCase()}
+            </Button>
+          )
+        }
       />
+      {isEditable(item.kind) && (
+        <p role="status" className="mt-3 min-h-6 font-semibold">
+          {notice}
+        </p>
+      )}
+      {editing && isEditable(item.kind) && (
+        <ItemDialog
+          kind={item.kind}
+          item={item}
+          onClose={() => setEditing(false)}
+          onSaved={(saved) => {
+            setNotice(savedNotice(saved, true));
+            setEditing(false);
+          }}
+        />
+      )}
       {item.risk && (
         <p className="mt-4">
           Probabilidade {item.risk.probability}, impacto {item.risk.impact}, em uma escala de 1 a 5.

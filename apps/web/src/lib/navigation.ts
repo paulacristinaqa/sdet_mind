@@ -18,8 +18,8 @@ export const NAV: NavGroup[] = [
   {
     label: "Inspetor de processos",
     entries: [
-      building("processos", "Processos", "Catálogo, cadastro e edição de processos."),
-      building("regras", "Regras de negócio", "Catálogo de regras e a trilha de cada uma."),
+      { slug: "processos", label: "Processos", status: "available" },
+      { slug: "regras", label: "Regras de negócio", status: "available" },
       building("componentes", "Componentes", "APIs, sistemas, tabelas e eventos citados pelas regras."),
       building("grafo", "Grafo de dependências", "Mapa navegável dos vínculos de um processo."),
       building("rastreabilidade", "Rastreabilidade", "Uma linha por regra, do requisito à evidência."),

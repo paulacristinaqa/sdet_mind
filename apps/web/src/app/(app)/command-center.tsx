@@ -5,7 +5,8 @@ import { PageHeader } from "@/components/page-header";
 import { Coverage } from "@/components/quality/coverage";
 import { ItemLink } from "@/components/quality/item-link";
 import { Trail } from "@/components/quality/trail";
-import { EmptyState, ErrorState, LoadingState } from "@/components/states";
+import { NoProcesses } from "@/components/quality/no-processes";
+import { ErrorState, LoadingState } from "@/components/states";
 import { buttonVariants } from "@/components/ui/button";
 import { useProjectModel, useProjects } from "@/lib/data/queries";
 import { useDemoState } from "@/lib/demo-store";
@@ -54,9 +55,7 @@ export function CommandCenter() {
       ) : model.isPending ? (
         <LoadingState />
       ) : ofKind(model.data, "PRO").length === 0 ? (
-        <EmptyState title="Este projeto ainda não tem processos">
-          <p>Os riscos e a cobertura aparecem aqui quando houver processos e regras. O cadastro ainda será entregue.</p>
-        </EmptyState>
+        <NoProcesses />
       ) : (
         <Overview model={model.data} focus={state?.focus ?? false} />
       )}

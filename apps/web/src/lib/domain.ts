@@ -41,6 +41,11 @@ export type ProjectModel = { items: Item[]; links: Link[] };
 export type Project = { id: string; name: string; description: string };
 export type ProjectInput = { id?: string; name: string; description: string };
 
+/** Só processos e regras são cadastrados na interface. O processo é exigido ao criar uma regra. */
+export type EditableKind = "PRO" | "REG";
+export type ItemInput = { kind: EditableKind; id?: string; name: string; processId?: string };
+export const isEditable = (kind: Kind): kind is EditableKind => kind === "PRO" || kind === "REG";
+
 export type Related = { item: Item; state: LinkState };
 
 export const ofKind = (m: ProjectModel, kind: Kind) => m.items.filter((i) => i.kind === kind);
@@ -113,6 +118,12 @@ export function rulesFor(m: ProjectModel, id: string): string[] {
   climb(id);
   return [...rules];
 }
+
+const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/** Busca por ID ou nome, sem diferenciar maiúsculas nem acentos. */
+export const searchItems = (items: Item[], term: string) =>
+  items.filter((i) => fold(`${i.id} ${i.name}`).includes(fold(term.trim())));
 
 export const severity = (i: Item) => (i.risk ? i.risk.probability * i.risk.impact : 0);
 export const risksBySeverity = (m: ProjectModel) =>
