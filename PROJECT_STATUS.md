@@ -2,6 +2,15 @@
 
 Arquivo compartilhado: cada agente atualiza somente a sua seção.
 
+## Organização (decisão da Paula, 2026-12-23)
+
+`develop` é a branch de integração. Ninguém faz merge direto em `main`.
+
+| Agente | Pasta | Branch |
+| --- | --- | --- |
+| Codex | `sdet_mind_codex` | `feature/codex-core` |
+| Claude | `sdet_mind_claude` | `feature/claude-frontend` |
+
 ## Frontend (Claude)
 
 Atualizado em 2026-12-23.
