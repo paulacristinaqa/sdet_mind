@@ -23,11 +23,13 @@ controle humano.
 - [Estratégia de qualidade](docs/quality/testing-strategy.md)
 - [Acordo de trabalho](docs/delivery/working-agreement.md)
 - [Backlog do Sprint 1](docs/delivery/sprint-01-backlog.md)
+- [Runbook local do backend](docs/delivery/local-runbook.md)
 
 ## Estrutura atual
 
 ```text
-apps/web/       aplicação web Next.js
+services/api/   API FastAPI
+apps/web/       aplicação web Next.js (integrada pela branch de frontend)
 docs/           produto, arquitetura, qualidade e entrega
 ```
 
@@ -44,5 +46,13 @@ npm.cmd run lint
 npm.cmd run dev
 ```
 
-O build de produção precisa ser reproduzível sem acesso externo. A dependência
-atual de `next/font/google` será substituída por fonte local no Sprint 1.
+## Backend local
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+Copy-Item .env.example .env
+.\.venv\Scripts\python.exe -m uvicorn sdet_mind_api.main:app --reload
+```
+
+Consulte o runbook para iniciar o PostgreSQL e executar os quality gates.
