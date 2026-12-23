@@ -14,7 +14,7 @@ export function ModelView({
   children,
 }: {
   title: string;
-  description: string;
+  description: React.ReactNode;
   children: (model: ProjectModel) => React.ReactNode;
 }) {
   const { data: model, isPending, isError, error, refetch } = useProjectModel();

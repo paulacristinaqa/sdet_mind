@@ -30,4 +30,4 @@ As permissões na interface não substituem a autorização no servidor.
 - `src/components/quality`: trilha, estado do vínculo e cobertura.
 - `src/components/ui`: componentes do shadcn/ui, ajustados ao sistema visual.
 - `src/lib/domain.ts`: modelo de tela e cálculo dos indicadores.
-- `src/lib/navigation.ts`: módulos e estado de cada um (disponível, em breve, planejado).
+- `src/lib/navigation.ts`: módulos e estado de cada um (disponível ou planejado).

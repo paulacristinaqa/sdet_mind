@@ -1,10 +1,7 @@
-export type ModuleStatus = "available" | "building" | "planned";
-export type NavEntry = { slug: string; label: string; status: ModuleStatus; summary?: string };
+export type ModuleStatus = "available" | "planned";
+export type NavEntry = { slug: string; label: string; status: ModuleStatus };
 export type NavGroup = { label?: string; entries: NavEntry[] };
 
-const building = (slug: string, label: string, summary: string): NavEntry => ({
-  slug, label, summary, status: "building",
-});
 const planned = (slug: string, label: string): NavEntry => ({ slug, label, status: "planned" });
 
 export const NAV: NavGroup[] = [
@@ -20,10 +17,10 @@ export const NAV: NavGroup[] = [
     entries: [
       { slug: "processos", label: "Processos", status: "available" },
       { slug: "regras", label: "Regras de negócio", status: "available" },
-      building("componentes", "Componentes", "APIs, sistemas, tabelas e eventos citados pelas regras."),
-      building("grafo", "Grafo de dependências", "Mapa navegável dos vínculos de um processo."),
+      { slug: "componentes", label: "Componentes", status: "available" },
+      { slug: "grafo", label: "Grafo de dependências", status: "available" },
       { slug: "rastreabilidade", label: "Rastreabilidade", status: "available" },
-      building("impacto", "Análise de impacto", "O que rever quando um componente muda."),
+      { slug: "impacto", label: "Análise de impacto", status: "available" },
     ],
   },
   {
@@ -48,7 +45,6 @@ export const NAV: NavGroup[] = [
 ];
 
 export const STATUS_TAG: Record<Exclude<ModuleStatus, "available">, string> = {
-  building: "Em breve",
   planned: "Planejado",
 };
 

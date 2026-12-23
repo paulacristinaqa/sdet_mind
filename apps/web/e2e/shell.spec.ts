@@ -38,7 +38,6 @@ test("todo link da navegação abre uma tela, e as pendentes dizem que não est�
   for (const { href, text } of targets) {
     await page.goto(href);
     await expect(nav(page).locator("[aria-current=page]")).toHaveAttribute("href", href);
-    if (text.includes("Em breve")) await expect(page.getByText("Esta tela ainda não foi construída")).toBeVisible();
     if (text.includes("Planejado")) await expect(page.getByText("Módulo planejado")).toBeVisible();
   }
 });
@@ -122,6 +121,22 @@ test("executa a análise e registra aprovação e rejeição", async ({ page }) 
   await expect(page.getByRole("row", { name: /Regra sem requisito/ })).toContainText("REG-08");
 });
 
+test("segue um componente pelo impacto, pela regra e pelo grafo", async ({ page }) => {
+  await signIn(page);
+  await nav(page).getByRole("link", { name: "Análise de impacto" }).click();
+  await page.getByLabel("Componente que vai mudar").selectOption("API-02");
+  await expect(page.getByRole("heading", { name: "2 regras afetadas por API-02" })).toBeVisible();
+
+  await nav(page).getByRole("link", { name: "Grafo de dependências" }).click();
+  await page.getByLabel("Processo", { exact: true }).selectOption("PRO-02");
+  const rule = page.getByRole("button", { name: /^REG-06/ });
+  await rule.focus();
+  await page.keyboard.press("Enter");
+  await expect(rule).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("link", { name: "Abrir REG-06" }).click();
+  await expect(heading(page, "Crédito não excede o valor da fatura original")).toBeVisible();
+});
+
 test("perfil de leitura não vê ações de edição", async ({ page }) => {
   await signIn(page, "Leitura");
   await page.goto("/projetos");
@@ -173,7 +188,7 @@ test("em tela pequena, o menu navega e nada transborda", async ({ page }) => {
   await nav(page).getByRole("link", { name: "Projetos" }).click();
   await expect(heading(page, "Projetos")).toBeVisible();
   await expect(nav(page)).toHaveCount(0);
-  for (const path of ["/", "/projetos", "/processos", "/regras", "/qualidade", "/rastreabilidade", "/agentes", "/execucoes", "/itens/RSK-01"]) {
+  for (const path of ["/", "/projetos", "/processos", "/regras", "/qualidade", "/rastreabilidade", "/agentes", "/execucoes", "/componentes", "/grafo", "/impacto", "/itens/RSK-01"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -192,12 +207,17 @@ for (const scheme of ["light", "dark"] as const) {
     await signIn(page);
     expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(scheme === "dark");
     await check();
-    for (const path of ["/itens/TST-02", "/configuracoes", "/grafo", "/processos", "/regras", "/qualidade", "/rastreabilidade", "/agentes", "/execucoes", "/itens/REG-01", "/projetos"]) {
+    for (const path of ["/itens/TST-02", "/configuracoes", "/componentes", "/impacto", "/processos", "/regras", "/qualidade", "/rastreabilidade", "/agentes", "/execucoes", "/itens/REG-01", "/projetos"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.locator("[data-slot=skeleton]")).toHaveCount(0);
       await check();
     }
+    await page.goto("/grafo");
+    await page.getByRole("button", { name: /^REG-01/ }).click();
+    await expect(page.getByText("alcança ou depende de")).toBeVisible();
+    await check();
+    await page.goto("/projetos");
     await page.getByRole("button", { name: "Criar projeto" }).click();
     await page.getByRole("button", { name: "Salvar projeto" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "5 caracteres" })).toBeVisible();

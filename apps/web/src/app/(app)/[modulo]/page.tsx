@@ -17,16 +17,11 @@ export async function generateMetadata({ params }: PageProps<"/[modulo]">): Prom
 export default async function Page({ params }: PageProps<"/[modulo]">) {
   const entry = find((await params).modulo);
   if (!entry) notFound();
-  const building = entry.status === "building";
   return (
     <>
-      <PageHeader title={entry.label} description={entry.summary} />
-      <EmptyState title={building ? "Esta tela ainda não foi construída" : "Módulo planejado"}>
-        <p>
-          {building
-            ? "Faz parte do MVP e entra em uma das próximas entregas."
-            : "Está fora do MVP e ainda não tem serviço nem telas."}
-        </p>
+      <PageHeader title={entry.label} />
+      <EmptyState title="Módulo planejado">
+        <p>Está fora do MVP e ainda não tem serviço nem telas.</p>
         <Link href="/" className="text-link">
           Voltar à Central de comando
         </Link>

@@ -22,6 +22,8 @@ export const KIND_LABEL = {
 } as const;
 export type Kind = keyof typeof KIND_LABEL;
 
+export const COMPONENT_KINDS = ["API", "SIS", "TAB", "EVT"] as const satisfies readonly Kind[];
+
 export type TestResult = "passed" | "failed" | "not-run";
 export const RESULT_LABEL: Record<TestResult, string> = {
   passed: "Passou",
@@ -49,6 +51,7 @@ export const isEditable = (kind: Kind): kind is EditableKind => kind === "PRO" |
 export type Related = { item: Item; state: LinkState };
 
 export const ofKind = (m: ProjectModel, kind: Kind) => m.items.filter((i) => i.kind === kind);
+export const componentsOf = (m: ProjectModel) => COMPONENT_KINDS.flatMap((kind) => ofKind(m, kind));
 export const findItem = (m: ProjectModel, id: string) => m.items.find((i) => i.id === id);
 
 export function outgoing(m: ProjectModel, id: string, kind?: Kind): Related[] {
