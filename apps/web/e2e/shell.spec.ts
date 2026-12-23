@@ -1,0 +1,137 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const heading = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
+const nav = (page: Page) => page.getByRole("navigation", { name: "Principal" });
+
+async function signIn(page: Page, role = "Líder de qualidade") {
+  await page.goto("/entrar");
+  await page.getByLabel("Entrar como").selectOption({ label: role });
+  await page.getByRole("button", { name: "Entrar na demonstração" }).click();
+  await expect(page.getByRole("heading", { name: "Cobertura do projeto" })).toBeVisible();
+}
+
+test("exige sessão e permite sair", async ({ page }) => {
+  await page.goto("/projetos");
+  await expect(page).toHaveURL("/entrar");
+  await signIn(page);
+  await page.getByRole("button", { name: "Sair" }).click();
+  await expect(page).toHaveURL("/entrar");
+});
+
+test("segue a trilha da Central de comando até a evidência", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("link", { name: /EVD-01/ }).click();
+  await expect(heading(page, "Log da execução de TST-01")).toBeVisible();
+  await expect(page.getByRole("main")).toBeFocused();
+  await page.getByRole("region", { name: "Vínculos diretos" }).getByRole("link", { name: /TST-01/ }).last().click();
+  await expect(heading(page, "Pedido acima do limite fica bloqueado")).toBeVisible();
+});
+
+test("todo link da navegação abre uma tela, e as pendentes dizem que não estão prontas", async ({ page }) => {
+  await signIn(page);
+  const links = await nav(page).getByRole("link").all();
+  const targets = await Promise.all(
+    links.map(async (l) => ({ href: (await l.getAttribute("href"))!, text: await l.innerText() })),
+  );
+  expect(targets).toHaveLength(18);
+  for (const { href, text } of targets) {
+    await page.goto(href);
+    await expect(nav(page).locator("[aria-current=page]")).toHaveAttribute("href", href);
+    if (text.includes("Em breve")) await expect(page.getByText("Esta tela ainda não foi construída")).toBeVisible();
+    if (text.includes("Planejado")) await expect(page.getByText("Módulo planejado")).toBeVisible();
+  }
+});
+
+test("cria, edita e abre um projeto vazio", async ({ page }) => {
+  await signIn(page);
+  await nav(page).getByRole("link", { name: "Projetos" }).click();
+  await page.getByRole("button", { name: "Criar projeto" }).click();
+  await page.getByLabel("Nome").fill("Projeto de teste");
+  await page.getByRole("button", { name: "Salvar projeto" }).click();
+  await expect(page.getByText("PRJ-3 criado.")).toBeVisible();
+  await page.getByRole("button", { name: "Editar Projeto de teste" }).click();
+  await page.getByLabel("Nome").fill("Projeto renomeado");
+  await page.getByRole("button", { name: "Salvar projeto" }).click();
+  await page.getByRole("button", { name: "Abrir Projeto renomeado" }).click();
+  await expect(page.getByText("Este projeto ainda não tem processos")).toBeVisible();
+  await expect(page.getByLabel("Projeto", { exact: true })).toHaveValue("PRJ-3");
+});
+
+test("perfil de leitura não vê ações de edição", async ({ page }) => {
+  await signIn(page, "Leitura");
+  await page.goto("/projetos");
+  await expect(page.getByText("Seu perfil permite somente leitura")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Criar|Editar/ })).toHaveCount(0);
+});
+
+test("mostra a falha da API e se recupera", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/configuracoes");
+  const failure = page.getByLabel(/Responder com erro 503/);
+  await failure.check();
+  await nav(page).getByRole("link", { name: "Central de comando" }).click();
+  await expect(page.getByText("Os dados do projeto não carregaram")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cobertura do projeto" })).toHaveCount(0);
+  await nav(page).getByRole("link", { name: "Configurações" }).click();
+  await failure.uncheck();
+  await nav(page).getByRole("link", { name: "Central de comando" }).click();
+  await expect(page.getByRole("heading", { name: "Cobertura do projeto" })).toBeVisible();
+});
+
+test("endereços desconhecidos têm resposta clara", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/itens/XXX-99");
+  await expect(heading(page, "Item não encontrado")).toBeVisible();
+  const response = await page.goto("/nao-existe");
+  expect(response?.status()).toBe(404);
+  await expect(heading(page, "Página não encontrada")).toBeVisible();
+});
+
+test("modo foco esconde o que não é essencial", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("button", { name: "Modo foco" }).click();
+  await expect(nav(page)).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Cobertura do projeto" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(nav(page)).toBeVisible();
+});
+
+test("em tela pequena, o menu navega e nada transborda", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await signIn(page);
+  await page.getByRole("button", { name: "Menu" }).click();
+  await nav(page).getByRole("link", { name: "Projetos" }).click();
+  await expect(heading(page, "Projetos")).toBeVisible();
+  await expect(nav(page)).toHaveCount(0);
+  for (const path of ["/", "/projetos", "/itens/RSK-01"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+});
+
+for (const scheme of ["light", "dark"] as const) {
+  test(`acessibilidade no modo ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    const check = async () => {
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map((v) => `${page.url()} ${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
+    };
+    await page.goto("/entrar");
+    await check();
+    await signIn(page);
+    expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(scheme === "dark");
+    await check();
+    for (const path of ["/itens/TST-02", "/configuracoes", "/grafo", "/projetos"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.locator("[data-slot=skeleton]")).toHaveCount(0);
+      await check();
+    }
+    await page.getByRole("button", { name: "Criar projeto" }).click();
+    await page.getByRole("button", { name: "Salvar projeto" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "5 caracteres" })).toBeVisible();
+    await check();
+  });
+}

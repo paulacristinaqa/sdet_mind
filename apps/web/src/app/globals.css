@@ -1,0 +1,181 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-atkinson), Verdana, sans-serif;
+  --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
+  --font-heading: var(--font-atkinson), Verdana, sans-serif;
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-confirmed: var(--confirmed);
+  --color-declared: var(--declared);
+  --color-hypothesis: var(--hypothesis);
+  --color-insufficient: var(--insufficient);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+/* A cor de marca (ameixa) indica ação, nunca estado.
+   Estado sempre combina cor, traço e texto. */
+:root {
+  color-scheme: light;
+  --radius: 0.375rem;
+  --background: #fff;
+  --foreground: #211a24;
+  --popover: #fff;
+  --popover-foreground: #211a24;
+  --primary: #5a2350;
+  --primary-foreground: #fff;
+  --secondary: #f3e6f0;
+  --secondary-foreground: #211a24;
+  --muted: #f4f2f5;
+  --muted-foreground: #5f5664;
+  --accent: #f3e6f0;
+  --accent-foreground: #211a24;
+  --destructive: #a8231b;
+  --destructive-soft: #fbe9e7;
+  --border: #d9d3dc;
+  --input: #857a8b;
+  --ring: #5a2350;
+  --confirmed: #0b6455;
+  --declared: #2455a4;
+  --hypothesis: #7d5000;
+  --insufficient: #5f5664;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #17131a;
+  --foreground: #f3eef5;
+  --popover: #2a2330;
+  --popover-foreground: #f3eef5;
+  --primary: #e3a9d6;
+  --primary-foreground: #2b0f26;
+  --secondary: #43263d;
+  --secondary-foreground: #f3eef5;
+  --muted: #211b25;
+  --muted-foreground: #b9aebf;
+  --accent: #43263d;
+  --accent-foreground: #f3eef5;
+  --destructive: #ff9f94;
+  --destructive-soft: #4a2320;
+  --border: #443a4b;
+  --input: #8d8094;
+  --ring: #e3a9d6;
+  --confirmed: #6fd0bb;
+  --declared: #9dbff5;
+  --hypothesis: #eabb62;
+  --insufficient: #b9aebf;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  h1 {
+    @apply text-[1.75rem] leading-tight font-bold text-balance lg:text-[2rem];
+  }
+  h2 {
+    @apply text-xl leading-snug font-bold;
+  }
+  h3 {
+    @apply font-bold;
+  }
+  th {
+    @apply border-b border-input px-3 py-2.5 text-start text-sm font-semibold text-muted-foreground;
+  }
+  td {
+    @apply border-b px-3 py-2.5 align-top;
+  }
+}
+
+@layer components {
+  .text-link {
+    @apply text-primary underline underline-offset-3;
+  }
+
+  /* Força do vínculo: cada estado tem cor e traço próprios. */
+  [data-link-state] {
+    --link-color: var(--insufficient);
+    --link-style: dotted;
+    --link-width: 3px;
+  }
+  [data-link-state="confirmed"] {
+    --link-color: var(--confirmed);
+    --link-style: solid;
+  }
+  [data-link-state="declared"] {
+    --link-color: var(--declared);
+    --link-style: solid;
+    --link-width: 1.5px;
+  }
+  [data-link-state="hypothesis"] {
+    --link-color: var(--hypothesis);
+    --link-style: dashed;
+  }
+
+  .trail-step {
+    position: relative;
+    padding: 34px 12px 0 0;
+  }
+  .trail-step::before {
+    content: "";
+    position: absolute;
+    inset: 11px 0 auto;
+    border-top: var(--link-width) var(--link-style) var(--link-color);
+  }
+  .trail-step::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 3px solid var(--link-color);
+    background: var(--link-color);
+  }
+  .trail-step[data-link-state="hypothesis"]::after,
+  .trail-step[data-link-state="insufficient"]::after {
+    background: var(--background);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
