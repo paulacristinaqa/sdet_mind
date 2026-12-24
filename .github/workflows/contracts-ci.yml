@@ -1,0 +1,41 @@
+name: Contracts CI
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/contracts-ci.yml"
+      - "packages/contracts/**"
+  push:
+    branches: [develop]
+    paths:
+      - ".github/workflows/contracts-ci.yml"
+      - "packages/contracts/**"
+
+permissions:
+  contents: read
+
+jobs:
+  generate-client:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/contracts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: packages/contracts/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdet-mind-openapi-client
+          path: |
+            packages/contracts/openapi.yaml
+            packages/contracts/generated/schema.d.ts
+            packages/contracts/client.ts
+            packages/contracts/package.json
+            packages/contracts/package-lock.json
+          if-no-files-found: error

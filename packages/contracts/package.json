@@ -1,0 +1,17 @@
+{
+  "name": "@sdet-mind/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "openapi-typescript openapi.yaml -o generated/schema.d.ts",
+    "check": "npm run generate && tsc --noEmit --strict --module nodenext --lib es2022,dom client.ts"
+  },
+  "dependencies": {
+    "openapi-fetch": "0.13.8"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.6.1",
+    "typescript": "5.8.3"
+  }
+}

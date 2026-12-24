@@ -1,0 +1,1350 @@
+openapi: "3.1.0"
+info:
+  title: "SDET Mind API"
+  version: "0.1.0"
+  description: "Proposta S1-02 do domínio mínimo do MVP. Os exemplos são sintéticos."
+servers:
+  -
+    url: "/api/v1"
+security:
+  -
+    bearerAuth: []
+tags:
+  -
+    name: "Projeto"
+  -
+    name: "Processo"
+  -
+    name: "Regra de negócio"
+  -
+    name: "Requisito"
+  -
+    name: "Risco"
+  -
+    name: "Caso de teste"
+  -
+    name: "Execução de teste"
+  -
+    name: "Evidência"
+  -
+    name: "Relação de rastreabilidade"
+paths:
+  "/projects":
+    get:
+      operationId: "listProjects"
+      summary: "Listar projects"
+      tags:
+        - "Projeto"
+      parameters:
+        -
+          $ref: "#/components/parameters/Cursor"
+        -
+          $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: "Página de resultados."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  items:
+                    type: "array"
+                    items:
+                      $ref: "#/components/schemas/Project"
+                  nextCursor:
+                    type:
+                      - "string"
+                      - "null"
+                required:
+                  - "items"
+                  - "nextCursor"
+              example:
+                items:
+                  -
+                    id: "00000000-0000-4000-8000-000000000001"
+                    description: "Dados sintéticos de demonstração"
+                    code: "PRJ-001"
+                    name: "Pedido demonstrativo"
+                nextCursor: null
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+    post:
+      operationId: "createProject"
+      summary: "Criar projeto"
+      tags:
+        - "Projeto"
+      description: "Requer o perfil Quality Lead na organização ativa."
+      parameters:
+        -
+          $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/ProjectCreate"
+            example:
+              name: "Pedido demonstrativo"
+              description: "Dados sintéticos de demonstração"
+      responses:
+        "201":
+          description: "Projeto criado ou resposta original reapresentada."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Project"
+              example:
+                id: "00000000-0000-4000-8000-000000000001"
+                description: "Dados sintéticos de demonstração"
+                code: "PRJ-001"
+                name: "Pedido demonstrativo"
+          headers:
+            ETag:
+              description: "Versão forte e opaca do projeto."
+              schema:
+                type: "string"
+              example: "\"project-v1\""
+            Location:
+              schema:
+                type: "string"
+                format: "uri-reference"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  "/projects/{projectId}":
+    parameters:
+      -
+        $ref: "#/components/parameters/ProjectId"
+    get:
+      operationId: "getProject"
+      summary: "Consultar projeto"
+      tags:
+        - "Projeto"
+      responses:
+        "200":
+          description: "Recurso encontrado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Project"
+              example:
+                id: "00000000-0000-4000-8000-000000000001"
+                description: "Dados sintéticos de demonstração"
+                code: "PRJ-001"
+                name: "Pedido demonstrativo"
+          headers:
+            ETag:
+              description: "Versão forte e opaca do projeto."
+              schema:
+                type: "string"
+              example: "\"project-v1\""
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+    patch:
+      operationId: "updateProject"
+      summary: "Editar projeto"
+      tags:
+        - "Projeto"
+      description: "Requer o perfil Quality Lead na organização ativa. Enviar apenas campos alterados."
+      parameters:
+        -
+          $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/ProjectUpdate"
+            example:
+              name: "Pedido demonstrativo atualizado"
+      responses:
+        "200":
+          description: "Projeto atualizado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Project"
+              example:
+                id: "00000000-0000-4000-8000-000000000001"
+                description: "Dados sintéticos de demonstração"
+                code: "PRJ-001"
+                name: "Pedido demonstrativo atualizado"
+          headers:
+            ETag:
+              description: "Versão forte e opaca do projeto."
+              schema:
+                type: "string"
+              example: "\"project-v1\""
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "412":
+          $ref: "#/components/responses/StaleVersion"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+        "428":
+          $ref: "#/components/responses/MissingVersion"
+  "/projects/{projectId}/processes":
+    parameters:
+      -
+        $ref: "#/components/parameters/ProjectId"
+    get:
+      operationId: "listProcesss"
+      summary: "Listar processes"
+      tags:
+        - "Processo"
+      parameters:
+        -
+          $ref: "#/components/parameters/Cursor"
+        -
+          $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: "Página de resultados."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  items:
+                    type: "array"
+                    items:
+                      $ref: "#/components/schemas/Process"
+                  nextCursor:
+                    type:
+                      - "string"
+                      - "null"
+                required:
+                  - "items"
+                  - "nextCursor"
+              example:
+                items:
+                  -
+                    id: "00000000-0000-4000-8000-000000000002"
+                    projectId: "00000000-0000-4000-8000-000000000001"
+                    code: "PRO-001"
+                    name: "Fluxo de pedidos"
+                nextCursor: null
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  "/projects/{projectId}/processes/{resourceId}":
+    parameters:
+      -
+        $ref: "#/components/parameters/ProjectId"
+      -
+        $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: "getProcess"
+      summary: "Consultar processo"
+      tags:
+        - "Processo"
+      responses:
+        "200":
+          description: "Recurso encontrado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Process"
+              example:
+                id: "00000000-0000-4000-8000-000000000002"
+                projectId: "00000000-0000-4000-8000-000000000001"
+                code: "PRO-001"
+                name: "Fluxo de pedidos"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  "/projects/{projectId}/business-rules":
+    parameters:
+      -
+        $ref: "#/components/parameters/ProjectId"
+    get:
+      operationId: "listBusinessRules"
+      summary: "Listar business-rules"
+      tags:
+        - "Regra de negócio"
+      parameters:
+        -
+          $ref: "#/components/parameters/Cursor"
+        -
+          $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: "Página de resultados."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  items:
+                    type: "array"
+                    items:
+                      $ref: "#/components/schemas/BusinessRule"
+                  nextCursor:
+                    type:
+                      - "string"
+                      - "null"
+                required:
+                  - "items"
+                  - "nextCursor"
+              example:
+                items:
+                  -
+                    id: "00000000-0000-4000-8000-000000000003"
+                    projectId: "00000000-0000-4000-8000-000000000001"
+                    code: "REG-001"
+                    name: "Validar pedido antes de concluir"
+                nextCursor: null
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  "/projects/{projectId}/business-rules/{resourceId}":
+    parameters:
+      -
+        $ref: "#/components/parameters/ProjectId"
+      -
+        $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: "getBusinessRule"
+      summary: "Consultar regra de negócio"
+      tags:
+        - "Regra de negócio"
+      responses:
+        "200":
+          description: "Recurso encontrado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/BusinessRule"
+              example:
+                id: "00000000-0000-4000-8000-000000000003"
+                projectId: "00000000-0000-4000-8000-000000000001"
+                code: "REG-001"
+                name: "Validar pedido antes de concluir"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  "/projects/{projectId}/requirements":
+    parameters:
+      -
+        $ref: "#/components/parameters/ProjectId"
+    get:
+      operationId: "listRequirements"
+      summary: "Listar requirements"
+      tags:
+        - "Requisito"
+      parameters:
+        -
+          $ref: "#/components/parameters/Cursor"
+        -
+          $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: "Página de resultados."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  items:
+                    type: "array"
+                    items:
+                      $ref: "#/components/schemas/Requirement"
+                  nextCursor:
+                    type:
+                      - "string"
+                      - "null"
+                required:
+                  - "items"
+                  - "nextCursor"
+              example:
+                items:
+                  -
+                    id: "00000000-0000-4000-8000-000000000004"
+                    projectId: "00000000-0000-4000-8000-000000000001"
+                    code: "REQ-001"
+                    name: "Impedir conclusão sem validação"
+                nextCursor: null
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  "/projects/{projectId}/requirements/{resourceId}":
+    parameters:
+      -
+        $ref: "#/components/parameters/ProjectId"
+      -
+        $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: "getRequirement"
+      summary: "Consultar requisito"
+      tags:
+        - "Requisito"
+      responses:
+        "200":
+          description: "Recurso encontrado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Requirement"
+              example:
+                id: "00000000-0000-4000-8000-000000000004"
+                projectId: "00000000-0000-4000-8000-000000000001"
+                code: "REQ-001"
+                name: "Impedir conclusão sem validação"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  "/projects/{projectId}/risks":
+    parameters:
+      -
+        $ref: "#/components/parameters/ProjectId"
+    get:
+      operationId: "listRisks"
+      summary: "Listar risks"
+      tags:
+        - "Risco"
+      parameters:
+        -
+          $ref: "#/components/parameters/Cursor"
+        -
+          $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: "Página de resultados."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  items:
+                    type: "array"
+                    items:
+                      $ref: "#/components/schemas/Risk"
+                  nextCursor:
+                    type:
+                      - "string"
+                      - "null"
+                required:
+                  - "items"
+                  - "nextCursor"
+              example:
+                items:
+                  -
+                    id: "00000000-0000-4000-8000-000000000005"
+                    projectId: "00000000-0000-4000-8000-000000000001"
+                    code: "RSK-001"
+                    name: "Pedido concluído sem validação"
+                    probability: 2
+                    impact: 4
+                nextCursor: null
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  "/projects/{projectId}/risks/{resourceId}":
+    parameters:
+      -
+        $ref: "#/components/parameters/ProjectId"
+      -
+        $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: "getRisk"
+      summary: "Consultar risco"
+      tags:
+        - "Risco"
+      responses:
+        "200":
+          description: "Recurso encontrado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Risk"
+              example:
+                id: "00000000-0000-4000-8000-000000000005"
+                projectId: "00000000-0000-4000-8000-000000000001"
+                code: "RSK-001"
+                name: "Pedido concluído sem validação"
+                probability: 2
+                impact: 4
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  "/projects/{projectId}/tests":
+    parameters:
+      -
+        $ref: "#/components/parameters/ProjectId"
+    get:
+      operationId: "listTestCases"
+      summary: "Listar tests"
+      tags:
+        - "Caso de teste"
+      parameters:
+        -
+          $ref: "#/components/parameters/Cursor"
+        -
+          $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: "Página de resultados."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  items:
+                    type: "array"
+                    items:
+                      $ref: "#/components/schemas/TestCase"
+                  nextCursor:
+                    type:
+                      - "string"
+                      - "null"
+                required:
+                  - "items"
+                  - "nextCursor"
+              example:
+                items:
+                  -
+                    id: "00000000-0000-4000-8000-000000000006"
+                    projectId: "00000000-0000-4000-8000-000000000001"
+                    code: "TST-001"
+                    name: "Concluir pedido sem validação"
+                nextCursor: null
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  "/projects/{projectId}/tests/{resourceId}":
+    parameters:
+      -
+        $ref: "#/components/parameters/ProjectId"
+      -
+        $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: "getTestCase"
+      summary: "Consultar caso de teste"
+      tags:
+        - "Caso de teste"
+      responses:
+        "200":
+          description: "Recurso encontrado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/TestCase"
+              example:
+                id: "00000000-0000-4000-8000-000000000006"
+                projectId: "00000000-0000-4000-8000-000000000001"
+                code: "TST-001"
+                name: "Concluir pedido sem validação"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  "/projects/{projectId}/test-executions":
+    parameters:
+      -
+        $ref: "#/components/parameters/ProjectId"
+    get:
+      operationId: "listTestExecutions"
+      summary: "Listar test-executions"
+      tags:
+        - "Execução de teste"
+      parameters:
+        -
+          $ref: "#/components/parameters/Cursor"
+        -
+          $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: "Página de resultados."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  items:
+                    type: "array"
+                    items:
+                      $ref: "#/components/schemas/TestExecution"
+                  nextCursor:
+                    type:
+                      - "string"
+                      - "null"
+                required:
+                  - "items"
+                  - "nextCursor"
+              example:
+                items:
+                  -
+                    id: "00000000-0000-4000-8000-000000000007"
+                    projectId: "00000000-0000-4000-8000-000000000001"
+                    code: "EXE-001"
+                    name: "Execução demonstrativa"
+                    testId: "00000000-0000-4000-8000-000000000006"
+                    outcome: "failed"
+                    executedAt: "2026-01-15T10:00:00Z"
+                nextCursor: null
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  "/projects/{projectId}/test-executions/{resourceId}":
+    parameters:
+      -
+        $ref: "#/components/parameters/ProjectId"
+      -
+        $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: "getTestExecution"
+      summary: "Consultar execução de teste"
+      tags:
+        - "Execução de teste"
+      responses:
+        "200":
+          description: "Recurso encontrado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/TestExecution"
+              example:
+                id: "00000000-0000-4000-8000-000000000007"
+                projectId: "00000000-0000-4000-8000-000000000001"
+                code: "EXE-001"
+                name: "Execução demonstrativa"
+                testId: "00000000-0000-4000-8000-000000000006"
+                outcome: "failed"
+                executedAt: "2026-01-15T10:00:00Z"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  "/projects/{projectId}/evidence":
+    parameters:
+      -
+        $ref: "#/components/parameters/ProjectId"
+    get:
+      operationId: "listEvidence"
+      summary: "Listar evidence"
+      tags:
+        - "Evidência"
+      parameters:
+        -
+          $ref: "#/components/parameters/Cursor"
+        -
+          $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: "Página de resultados."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  items:
+                    type: "array"
+                    items:
+                      $ref: "#/components/schemas/Evidence"
+                  nextCursor:
+                    type:
+                      - "string"
+                      - "null"
+                required:
+                  - "items"
+                  - "nextCursor"
+              example:
+                items:
+                  -
+                    id: "00000000-0000-4000-8000-000000000008"
+                    projectId: "00000000-0000-4000-8000-000000000001"
+                    code: "EVD-001"
+                    name: "Resultado do teste demonstrativo"
+                    executionId: "00000000-0000-4000-8000-000000000007"
+                nextCursor: null
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  "/projects/{projectId}/evidence/{resourceId}":
+    parameters:
+      -
+        $ref: "#/components/parameters/ProjectId"
+      -
+        $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: "getEvidence"
+      summary: "Consultar evidência"
+      tags:
+        - "Evidência"
+      responses:
+        "200":
+          description: "Recurso encontrado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Evidence"
+              example:
+                id: "00000000-0000-4000-8000-000000000008"
+                projectId: "00000000-0000-4000-8000-000000000001"
+                code: "EVD-001"
+                name: "Resultado do teste demonstrativo"
+                executionId: "00000000-0000-4000-8000-000000000007"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  "/projects/{projectId}/links":
+    parameters:
+      -
+        $ref: "#/components/parameters/ProjectId"
+    get:
+      operationId: "listTraceLinks"
+      summary: "Listar links"
+      tags:
+        - "Relação de rastreabilidade"
+      parameters:
+        -
+          $ref: "#/components/parameters/Cursor"
+        -
+          $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: "Página de resultados."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  items:
+                    type: "array"
+                    items:
+                      $ref: "#/components/schemas/TraceLink"
+                  nextCursor:
+                    type:
+                      - "string"
+                      - "null"
+                required:
+                  - "items"
+                  - "nextCursor"
+              example:
+                items:
+                  -
+                    id: "00000000-0000-4000-8000-000000000009"
+                    projectId: "00000000-0000-4000-8000-000000000001"
+                    edge:
+                      sourceType: "BusinessRule"
+                      sourceId: "00000000-0000-4000-8000-000000000003"
+                      targetType: "Requirement"
+                      targetId: "00000000-0000-4000-8000-000000000004"
+                    strength: "declared"
+                    provenance: "Mapeamento feito na demonstração"
+                    createdBy: "00000000-0000-4000-8000-000000000100"
+                    createdAt: "2026-01-15T10:00:00Z"
+                nextCursor: null
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+  "/projects/{projectId}/links/{resourceId}":
+    parameters:
+      -
+        $ref: "#/components/parameters/ProjectId"
+      -
+        $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: "getTraceLink"
+      summary: "Consultar relação de rastreabilidade"
+      tags:
+        - "Relação de rastreabilidade"
+      responses:
+        "200":
+          description: "Recurso encontrado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/TraceLink"
+              example:
+                id: "00000000-0000-4000-8000-000000000009"
+                projectId: "00000000-0000-4000-8000-000000000001"
+                edge:
+                  sourceType: "BusinessRule"
+                  sourceId: "00000000-0000-4000-8000-000000000003"
+                  targetType: "Requirement"
+                  targetId: "00000000-0000-4000-8000-000000000004"
+                strength: "declared"
+                provenance: "Mapeamento feito na demonstração"
+                createdBy: "00000000-0000-4000-8000-000000000100"
+                createdAt: "2026-01-15T10:00:00Z"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidRequest"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: "http"
+      scheme: "bearer"
+      description: "Token de acesso emitido pelo provedor de identidade."
+  parameters:
+    ProjectId:
+      name: "projectId"
+      in: "path"
+      required: true
+      schema:
+        $ref: "#/components/schemas/Id"
+    ResourceId:
+      name: "resourceId"
+      in: "path"
+      required: true
+      schema:
+        $ref: "#/components/schemas/Id"
+    Cursor:
+      name: "cursor"
+      in: "query"
+      description: "Cursor opaco da página anterior. Deve ser reutilizado na mesma coleção e escopo."
+      schema:
+        type: "string"
+        minLength: 1
+        maxLength: 2048
+    Limit:
+      name: "limit"
+      in: "query"
+      schema:
+        type: "integer"
+        minimum: 1
+        maximum: 100
+        default: 25
+    IdempotencyKey:
+      name: "Idempotency-Key"
+      in: "header"
+      required: true
+      description: "Chave por organização, ator e operação. Repetir a mesma chave e corpo reapresenta o resultado original por pelo menos 24 horas."
+      schema:
+        type: "string"
+        minLength: 1
+        maxLength: 128
+    IfMatch:
+      name: "If-Match"
+      in: "header"
+      required: true
+      description: "ETag forte recebido na leitura do projeto. Ausência resulta em 428."
+      schema:
+        type: "string"
+        minLength: 1
+        maxLength: 256
+  responses:
+    Unauthorized:
+      description: "Autenticação exigida ou token inválido."
+      content:
+        "application/problem+json":
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Forbidden:
+      description: "Perfil sem permissão para a operação."
+      content:
+        "application/problem+json":
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: "Recurso inexistente ou fora do escopo autorizado."
+      content:
+        "application/problem+json":
+          schema:
+            $ref: "#/components/schemas/Problem"
+    InvalidRequest:
+      description: "Entrada inválida."
+      content:
+        "application/problem+json":
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Conflict:
+      description: "Chave de idempotência já usada com outra requisição ou operação ainda em andamento."
+      content:
+        "application/problem+json":
+          schema:
+            $ref: "#/components/schemas/Problem"
+    StaleVersion:
+      description: "A versão do projeto mudou."
+      content:
+        "application/problem+json":
+          schema:
+            $ref: "#/components/schemas/Problem"
+    MissingVersion:
+      description: "Cabeçalho If-Match obrigatório."
+      content:
+        "application/problem+json":
+          schema:
+            $ref: "#/components/schemas/Problem"
+  schemas:
+    Id:
+      type: "string"
+      format: "uuid"
+    Problem:
+      type: "object"
+      properties:
+        type:
+          type: "string"
+          format: "uri-reference"
+        title:
+          type: "string"
+        status:
+          type: "integer"
+          minimum: 400
+          maximum: 599
+        detail:
+          type: "string"
+      required:
+        - "type"
+        - "title"
+        - "status"
+    ProjectCreate:
+      type: "object"
+      properties:
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 160
+        description:
+          type: "string"
+          maxLength: 2000
+      required:
+        - "name"
+      additionalProperties: false
+    ProjectUpdate:
+      type: "object"
+      properties:
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 160
+        description:
+          type: "string"
+          maxLength: 2000
+      minProperties: 1
+      additionalProperties: false
+    LinkStrength:
+      type: "string"
+      enum:
+        - "confirmed"
+        - "declared"
+        - "hypothesis"
+        - "insufficient"
+    TraceEdge:
+      oneOf:
+        -
+          type: "object"
+          properties:
+            sourceType:
+              const: "Process"
+              type: "string"
+            sourceId:
+              $ref: "#/components/schemas/Id"
+            targetType:
+              const: "BusinessRule"
+              type: "string"
+            targetId:
+              $ref: "#/components/schemas/Id"
+          required:
+            - "sourceType"
+            - "sourceId"
+            - "targetType"
+            - "targetId"
+        -
+          type: "object"
+          properties:
+            sourceType:
+              const: "BusinessRule"
+              type: "string"
+            sourceId:
+              $ref: "#/components/schemas/Id"
+            targetType:
+              const: "Requirement"
+              type: "string"
+            targetId:
+              $ref: "#/components/schemas/Id"
+          required:
+            - "sourceType"
+            - "sourceId"
+            - "targetType"
+            - "targetId"
+        -
+          type: "object"
+          properties:
+            sourceType:
+              const: "Requirement"
+              type: "string"
+            sourceId:
+              $ref: "#/components/schemas/Id"
+            targetType:
+              const: "Risk"
+              type: "string"
+            targetId:
+              $ref: "#/components/schemas/Id"
+          required:
+            - "sourceType"
+            - "sourceId"
+            - "targetType"
+            - "targetId"
+        -
+          type: "object"
+          properties:
+            sourceType:
+              const: "Risk"
+              type: "string"
+            sourceId:
+              $ref: "#/components/schemas/Id"
+            targetType:
+              const: "TestCase"
+              type: "string"
+            targetId:
+              $ref: "#/components/schemas/Id"
+          required:
+            - "sourceType"
+            - "sourceId"
+            - "targetType"
+            - "targetId"
+        -
+          type: "object"
+          properties:
+            sourceType:
+              const: "TestCase"
+              type: "string"
+            sourceId:
+              $ref: "#/components/schemas/Id"
+            targetType:
+              const: "TestExecution"
+              type: "string"
+            targetId:
+              $ref: "#/components/schemas/Id"
+          required:
+            - "sourceType"
+            - "sourceId"
+            - "targetType"
+            - "targetId"
+        -
+          type: "object"
+          properties:
+            sourceType:
+              const: "TestExecution"
+              type: "string"
+            sourceId:
+              $ref: "#/components/schemas/Id"
+            targetType:
+              const: "Evidence"
+              type: "string"
+            targetId:
+              $ref: "#/components/schemas/Id"
+          required:
+            - "sourceType"
+            - "sourceId"
+            - "targetType"
+            - "targetId"
+      description: "Direção e combinação de tipos permitidas na trilha do MVP."
+    Project:
+      type: "object"
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        code:
+          type: "string"
+          minLength: 1
+          maxLength: 32
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 160
+        description:
+          type: "string"
+          maxLength: 2000
+      required:
+        - "id"
+        - "code"
+        - "name"
+        - "description"
+    Process:
+      type: "object"
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        projectId:
+          $ref: "#/components/schemas/Id"
+        code:
+          type: "string"
+          minLength: 1
+          maxLength: 32
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 160
+      required:
+        - "id"
+        - "projectId"
+        - "code"
+        - "name"
+    BusinessRule:
+      type: "object"
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        projectId:
+          $ref: "#/components/schemas/Id"
+        code:
+          type: "string"
+          minLength: 1
+          maxLength: 32
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 160
+      required:
+        - "id"
+        - "projectId"
+        - "code"
+        - "name"
+    Requirement:
+      type: "object"
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        projectId:
+          $ref: "#/components/schemas/Id"
+        code:
+          type: "string"
+          minLength: 1
+          maxLength: 32
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 160
+      required:
+        - "id"
+        - "projectId"
+        - "code"
+        - "name"
+    Risk:
+      type: "object"
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        projectId:
+          $ref: "#/components/schemas/Id"
+        code:
+          type: "string"
+          minLength: 1
+          maxLength: 32
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 160
+        probability:
+          type: "integer"
+          minimum: 1
+          maximum: 5
+        impact:
+          type: "integer"
+          minimum: 1
+          maximum: 5
+      required:
+        - "id"
+        - "projectId"
+        - "code"
+        - "name"
+        - "probability"
+        - "impact"
+    TestCase:
+      type: "object"
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        projectId:
+          $ref: "#/components/schemas/Id"
+        code:
+          type: "string"
+          minLength: 1
+          maxLength: 32
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 160
+      required:
+        - "id"
+        - "projectId"
+        - "code"
+        - "name"
+    TestExecution:
+      type: "object"
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        projectId:
+          $ref: "#/components/schemas/Id"
+        code:
+          type: "string"
+          minLength: 1
+          maxLength: 32
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 160
+        testId:
+          $ref: "#/components/schemas/Id"
+        outcome:
+          type: "string"
+          enum:
+            - "passed"
+            - "failed"
+            - "blocked"
+        executedAt:
+          type: "string"
+          format: "date-time"
+      required:
+        - "id"
+        - "projectId"
+        - "code"
+        - "name"
+        - "testId"
+        - "outcome"
+        - "executedAt"
+    Evidence:
+      type: "object"
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        projectId:
+          $ref: "#/components/schemas/Id"
+        code:
+          type: "string"
+          minLength: 1
+          maxLength: 32
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 160
+        executionId:
+          $ref: "#/components/schemas/Id"
+      required:
+        - "id"
+        - "projectId"
+        - "code"
+        - "name"
+        - "executionId"
+    TraceLink:
+      type: "object"
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        projectId:
+          $ref: "#/components/schemas/Id"
+        edge:
+          $ref: "#/components/schemas/TraceEdge"
+        strength:
+          $ref: "#/components/schemas/LinkStrength"
+        provenance:
+          type: "string"
+          minLength: 1
+          maxLength: 500
+        createdBy:
+          $ref: "#/components/schemas/Id"
+        createdAt:
+          type: "string"
+          format: "date-time"
+        evidenceId:
+          $ref: "#/components/schemas/Id"
+      required:
+        - "id"
+        - "projectId"
+        - "edge"
+        - "strength"
+        - "provenance"
+        - "createdBy"
+        - "createdAt"

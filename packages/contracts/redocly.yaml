@@ -1,0 +1,5 @@
+rules:
+  struct: error
+  no-unresolved-refs: error
+  operation-operationId-unique: error
+  no-invalid-media-type-examples: error
